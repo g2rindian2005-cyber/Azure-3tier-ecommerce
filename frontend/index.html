@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AzureKart — Azure 3-Tier E-Commerce</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🛒 AzureKart</div>
+  <nav>
+    <button class="nav-btn active" data-view="shop">Shop</button>
+    <button class="nav-btn" data-view="orders">Orders</button>
+    <button class="nav-btn" data-view="admin">Admin</button>
+  </nav>
+  <button id="cartBtn" class="cart-btn">Cart <span id="cartCount">0</span></button>
+</header>
+
+<main>
+  <section id="view-shop">
+    <div class="hero">
+      <h1>AzureKart</h1>
+      <p>3-Tier E-Commerce on Microsoft Azure — Application Gateway → Frontend VMSS → Backend VMSS → Azure SQL</p>
+      <p id="apiStatus" class="api-status">Checking backend…</p>
+    </div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search products…">
+      <select id="category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+    <div id="products" class="grid"></div>
+  </section>
+
+  <section id="view-orders" hidden>
+    <h2>My Orders</h2>
+    <div id="ordersList"></div>
+  </section>
+
+  <section id="view-admin" hidden>
+    <h2>Admin Panel</h2>
+    <div class="stats">
+      <div class="stat"><span id="statProducts">0</span><label>Products</label></div>
+      <div class="stat"><span id="statOrders">0</span><label>Orders</label></div>
+      <div class="stat"><span id="statRevenue">₹0</span><label>Revenue</label></div>
+    </div>
+    <form id="addProductForm" class="card">
+      <h3>Add Product</h3>
+      <input name="name" required placeholder="Product name">
+      <input name="category" required placeholder="Category">
+      <input name="price" required type="number" min="1" placeholder="Price (₹)">
+      <button type="submit">Add Product</button>
+    </form>
+    <div id="adminProducts"></div>
+  </section>
+</main>
+
+<aside id="cartDrawer" class="drawer" hidden>
+  <div class="drawer-head">
+    <h3>Your Cart</h3>
+    <button id="closeCart">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+  <form id="checkoutForm">
+    <input name="customer" required placeholder="Your name">
+    <input name="address" required placeholder="Delivery address">
+    <button type="submit" class="primary">Place Order</button>
+  </form>
+  <p id="orderMessage" class="message"></p>
+</aside>
+
+<footer>AzureKart — Azure 3-Tier E-Commerce Platform · Built manually on Azure Portal · Created by Gokul Rathod</footer>
+<script src="app.js"></script>
+</body>
+</html>

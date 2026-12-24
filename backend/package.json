@@ -1,0 +1,1 @@
+{"dependencies":{"mssql":"^11.0.1"},"description":"AzureKart Backend API (Tier 2) - Node.js API for the Azure 3-Tier E-Commerce Platform","engines":{"node":">=18"},"main":"server.js","name":"azurekart-backend","scripts":{"start":"node server.js"},"version":"1.0.0"}
