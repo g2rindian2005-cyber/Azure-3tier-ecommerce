@@ -14,6 +14,42 @@ const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+/* Real product photos, mapped by product name (case-insensitive).
+   Unknown/admin-added products fall back to a category photo, then emoji. */
+const PRODUCT_IMAGES = {
+  "wireless headphones": "https://kirstyleecircus.com.au/images/headphones.jpg",
+  "smart watch": "https://monoscram.com/wp-content/uploads/2024/01/brandon-romanchuk-4RmyqApaLjw-unsplash.jpg",
+  "running shoes": "https://cdn.prod.website-files.com/65a6294a580c5ed45b48f81a/65eeff68809007162783fd79_1093-p-1080.webp",
+  "cotton t-shirt": "https://shutterandlens.in/wp-content/uploads/2025/07/12-2.jpg",
+  "steel water bottle": "https://www.doubtcomm.in/assets/waterbottle.png",
+  "desk lamp": "https://pngimg.com/uploads/lamp/lamp_PNG108698.png",
+  "bluetooth speaker": "https://assets.dc-onesource.com/5/5/552d2c315963f24bd3cc785c07360d6b.jpg",
+  "yoga mat": "https://cdn.prod.website-files.com/636e2d3ecb67ad0d21d33190/638237ed73b91e49cb781f5b_physical-main.webp",
+};
+const CATEGORY_IMAGES = {
+  electronics: PRODUCT_IMAGES["bluetooth speaker"],
+  fashion: PRODUCT_IMAGES["cotton t-shirt"],
+  home: PRODUCT_IMAGES["desk lamp"],
+  fitness: PRODUCT_IMAGES["yoga mat"],
+  sports: PRODUCT_IMAGES["running shoes"],
+};
+function productImage(p) {
+  const name = String(p.name || "").trim().toLowerCase();
+  if (PRODUCT_IMAGES[name]) return PRODUCT_IMAGES[name];
+  for (const [key, url] of Object.entries(PRODUCT_IMAGES)) {
+    if (name.includes(key) || key.includes(name)) return url;
+  }
+  return CATEGORY_IMAGES[String(p.category || "").trim().toLowerCase()] || "";
+}
+function productMedia(p, cls) {
+  const url = productImage(p);
+  const emoji = esc(p.emoji || "📦");
+  if (!url) return `<div class="${cls}"><span class="media-emoji">${emoji}</span></div>`;
+  return `<div class="${cls}"><span class="media-emoji">${emoji}</span>` +
+    `<img src="${esc(url)}" alt="${esc(p.name)}" loading="lazy" ` +
+    `onerror="this.remove()" onload="this.classList.add('loaded')"></div>`;
+}
+
 async function api(path, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (state.token) headers.Authorization = "Bearer " + state.token;
@@ -184,7 +220,7 @@ function renderProducts() {
     <article class="product" style="animation-delay:${i * 60}ms" onclick="openQuickView(${p.id})">
       <button class="heart ${wished ? "on" : ""}" aria-label="Wishlist"
         onclick="event.stopPropagation(); toggleWishlist(${p.id})">${wished ? "❤️" : "🤍"}</button>
-      <div class="emoji">${esc(p.emoji || "📦")}</div>
+      ${productMedia(p, "product-media")}
       <h3>${esc(p.name)}</h3>
       <div class="meta">${esc(p.category)} · ⭐ ${esc(p.rating)}</div>
       <div class="price">${rupees(p.price)}</div>
@@ -217,7 +253,7 @@ function openQuickView(id) {
   quickViewId = id;
   const mrp = Math.round(p.price * 1.4);
   $("quickViewBody").innerHTML = `
-    <div class="qv-emoji">${esc(p.emoji || "📦")}</div>
+    ${productMedia(p, "qv-media")}
     <h3 style="text-align:center">${esc(p.name)}</h3>
     <p class="meta" style="text-align:center">${esc(p.category)} · ⭐ ${esc(p.rating)} · In stock</p>
     <p class="price" style="text-align:center">${rupees(p.price)}
@@ -319,7 +355,7 @@ function renderCart() {
   $("cartCount").textContent = items.reduce((s, i) => s + i.qty, 0);
   $("cartItems").innerHTML = items.length ? items.map((i) => `
     <div class="cart-item">
-      <span>${esc(i.emoji || "📦")} ${esc(i.name)}<br><small>${rupees(i.price)} × ${i.qty} = ${rupees(i.price * i.qty)}</small></span>
+      <span class="cart-item-main">${productMedia(i, "cart-thumb")}<span>${esc(i.name)}<br><small>${rupees(i.price)} × ${i.qty} = ${rupees(i.price * i.qty)}</small></span></span>
       <span class="qty-controls">
         <button onclick="changeQty(${i.id}, -1)">−</button><strong>${i.qty}</strong>
         <button onclick="changeQty(${i.id}, 1)">+</button>
@@ -435,7 +471,7 @@ function renderAdmin() {
   $("statRevenue").textContent = rupees(state.orders.reduce((s, o) => s + Number(o.total), 0));
   $("adminProducts").innerHTML = state.products.map((p) => `
     <div class="admin-row">
-      <span>${esc(p.emoji || "📦")} ${esc(p.name)} — ${rupees(p.price)}</span>
+      <span class="cart-item-main">${productMedia(p, "cart-thumb")}<span>${esc(p.name)} — ${rupees(p.price)}</span></span>
       <button onclick="deleteProduct(${p.id})">Delete</button>
     </div>`).join("");
 }
