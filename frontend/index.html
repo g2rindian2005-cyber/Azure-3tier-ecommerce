@@ -7,27 +7,96 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<!-- ===== Login / Register overlay (dark premium navy neon) ===== -->
+<div id="authOverlay" class="auth-overlay" hidden>
+  <div class="auth-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="auth-card">
+    <div class="auth-logo">🛒</div>
+    <h1 class="auth-brand">AzureKart</h1>
+    <p class="auth-tag">Mega Sale is live · Extra 10% off with AZURE10</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button id="tabLogin" class="auth-tab active" type="button">Login</button>
+      <button id="tabRegister" class="auth-tab" type="button">Create Account</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <label>Email
+        <input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label>Password
+        <span class="pw-wrap">
+          <input name="password" type="password" required autocomplete="current-password" placeholder="Your password">
+          <button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password">👁</button>
+        </span>
+      </label>
+      <button type="submit" class="auth-submit">Login</button>
+    </form>
+
+    <form id="registerForm" class="auth-form" hidden>
+      <label>Full name
+        <input name="name" type="text" required autocomplete="name" placeholder="Your name">
+      </label>
+      <label>Email
+        <input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label>Password
+        <span class="pw-wrap">
+          <input id="regPassword" name="password" type="password" required autocomplete="new-password" placeholder="Minimum 6 characters">
+          <button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password">👁</button>
+        </span>
+      </label>
+      <div class="strength"><div id="strengthBar"></div></div>
+      <p id="strengthText" class="strength-text"></p>
+      <button type="submit" class="auth-submit">Create Account</button>
+    </form>
+
+    <p id="authError" class="auth-error" role="alert"></p>
+
+    <div class="auth-divider"><span>one-tap demo</span></div>
+    <div class="auth-demo-row">
+      <button id="demoCustomer" type="button" class="auth-demo">👤 Customer Demo</button>
+      <button id="demoAdmin" type="button" class="auth-demo">🛠 Admin Demo</button>
+    </div>
+    <button id="guestBtn" type="button" class="auth-guest">Continue as Guest →</button>
+    <p class="auth-note">Accounts are saved securely in Azure SQL. Passwords are hashed, never stored in plain text.</p>
+  </div>
+</div>
+
 <header class="topbar">
   <div class="brand">🛒 AzureKart</div>
   <nav>
     <button class="nav-btn active" data-view="shop">Shop</button>
     <button class="nav-btn" data-view="orders">Orders</button>
-    <button class="nav-btn" data-view="admin">Admin</button>
+    <button class="nav-btn" id="adminNav" data-view="admin" hidden>Admin</button>
   </nav>
+  <button id="wishlistBtn" class="icon-btn" title="Wishlist">❤️ <span id="wishlistCount" class="badge">0</span></button>
   <button id="cartBtn" class="cart-btn">Cart <span id="cartCount">0</span></button>
+  <div id="accountArea" class="account-area"></div>
 </header>
+
+<div class="sale-banner">
+  <span>🔥 MEGA SALE — Extra 10% off with code <strong>AZURE10</strong> · Free delivery above ₹999</span>
+  <span class="countdown">Ends in <strong id="countdown">--:--:--</strong></span>
+</div>
 
 <main>
   <section id="view-shop">
     <div class="hero">
-      <h1>AzureKart</h1>
-      <p>3-Tier E-Commerce on Microsoft Azure — Application Gateway → Frontend VMSS → Backend VMSS → Azure SQL</p>
+      <h1 id="heroTitle">AzureKart</h1>
+      <p>3-Tier E-Commerce on Microsoft Azure — Application Gateway → Frontend VM → Internal Load Balancer → Backend VM → Azure SQL</p>
       <p id="apiStatus" class="api-status">Checking backend…</p>
     </div>
     <div class="toolbar">
-      <input id="search" type="search" placeholder="Search products…">
-      <select id="category">
-        <option value="">All categories</option>
+      <input id="search" type="search" placeholder="Search products…" list="searchSuggestions">
+      <datalist id="searchSuggestions"></datalist>
+      <select id="category"><option value="">All categories</option></select>
+      <select id="sort">
+        <option value="">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
       </select>
     </div>
     <div id="products" class="grid"></div>
@@ -50,26 +119,63 @@
       <input name="name" required placeholder="Product name">
       <input name="category" required placeholder="Category">
       <input name="price" required type="number" min="1" placeholder="Price (₹)">
-      <button type="submit">Add Product</button>
+      <button type="submit" class="primary">Add Product</button>
+      <p id="adminMessage" class="message"></p>
     </form>
     <div id="adminProducts"></div>
   </section>
 </main>
 
+<div id="drawerBackdrop" class="backdrop" hidden></div>
 <aside id="cartDrawer" class="drawer" hidden>
   <div class="drawer-head">
     <h3>Your Cart</h3>
-    <button id="closeCart">✕</button>
+    <button id="closeCart" aria-label="Close cart">✕</button>
+  </div>
+  <div class="free-delivery">
+    <p id="freeDeliveryText">Add ₹999 for FREE delivery</p>
+    <div class="progress"><div id="freeDeliveryBar"></div></div>
   </div>
   <div id="cartItems"></div>
-  <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+  <div class="coupon-row">
+    <input id="couponInput" placeholder="Coupon code (try AZURE10)">
+    <button id="applyCoupon" type="button">Apply</button>
+  </div>
+  <p id="couponMessage" class="message"></p>
+  <div class="bill">
+    <div><span>Subtotal</span><strong id="billSubtotal">₹0</strong></div>
+    <div id="billDiscountRow" hidden><span>Discount (AZURE10)</span><strong id="billDiscount">−₹0</strong></div>
+    <div><span>Delivery</span><strong id="billDelivery">₹49</strong></div>
+    <div class="bill-total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+  </div>
   <form id="checkoutForm">
     <input name="customer" required placeholder="Your name">
+    <input name="email" type="email" placeholder="Email (for order updates)">
     <input name="address" required placeholder="Delivery address">
     <button type="submit" class="primary">Place Order</button>
   </form>
   <p id="orderMessage" class="message"></p>
 </aside>
+
+<div id="quickView" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button id="closeQuickView" class="modal-close" aria-label="Close">✕</button>
+    <div id="quickViewBody"></div>
+  </div>
+</div>
+
+<div id="successModal" class="modal-backdrop" hidden>
+  <div class="modal success-modal" role="dialog" aria-modal="true">
+    <div class="success-icon">🎉</div>
+    <h3>Order placed successfully!</h3>
+    <p id="successText"></p>
+    <div id="successTimeline"></div>
+    <button id="successClose" class="primary">Continue Shopping</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<div id="confetti" aria-hidden="true"></div>
 
 <footer>AzureKart — Azure 3-Tier E-Commerce Platform · Built manually on Azure Portal · Created by Gokul Rathod</footer>
 <script src="app.js"></script>
